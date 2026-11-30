@@ -20,7 +20,8 @@ function newId() {
 }
 
 function scrollToBottom() {
-  window.scrollTo(0, document.documentElement.scrollHeight);
+  const list = $('#notes');
+  if (list) list.scrollTop = list.scrollHeight;
 }
 
 /* Armazenamento */
@@ -66,9 +67,14 @@ function createRow(note) {
   const row = $('#note-template').content.firstElementChild.cloneNode(true);
   row.dataset.id = note.id;
   row.querySelector('.date').textContent = note.date;
-  const input = row.querySelector('.text');
+
+  const display = row.querySelector('.text-display');
+  display.textContent = note.text;
+
+  const input = row.querySelector('.text-input');
   input.value = note.text;
-  input.setAttribute('aria-label', `Nota de ${note.date}`);
+  input.setAttribute('aria-label', `Editar nota de ${note.date}`);
+
   return row;
 }
 
@@ -96,44 +102,54 @@ function removeNote(id) {
   saveNotes();
 }
 
-function startEdit(row, mode = 'editing') {
+function startEdit(row) {
   const note = noteOf(row);
   if (!note) return;
-  const input = row.querySelector('.text');
-  row.classList.add(mode);
-  input.readOnly = false;
+
+  const input = row.querySelector('.text-input');
+  input.value = note.text;
+  input.hidden = false;
+  row.classList.add('editing');
+
   input.focus();
   input.select();
 }
 
 function finishEdit(row) {
-  if (!row || (!row.classList.contains('editing') && !row.classList.contains('creating'))) return;
+  if (!row || !row.classList.contains('editing')) return;
   const note = noteOf(row);
   if (!note) return;
-  const input = row.querySelector('.text');
-  row.classList.remove('editing', 'creating');
-  input.readOnly = true;
+
+  const input = row.querySelector('.text-input');
+  const display = row.querySelector('.text-display');
+
+  row.classList.remove('editing');
+  input.hidden = true;
 
   const text = input.value.trim();
   if (text === '') {
     removeNote(note.id);
     return;
   }
+
   note.text = text;
   input.value = text;
+  display.textContent = text;
   saveNotes();
 }
 
-function addNote() {
-  const list = $('#notes');
-  const note = { id: newId(), date: getToday(), text: '' };
+function addNote(rawText) {
+  const text = rawText.trim();
+  if (text === '') return false;
+
+  const note = { id: newId(), date: getToday(), text };
   notes.push(note);
+  saveNotes();
 
   const row = createRow(note);
-  list.append(row);
-
+  $('#notes').append(row);
   scrollToBottom();
-  startEdit(row, 'creating');
+  return true;
 }
 
 const SWIPE_DELETE_THRESHOLD = 80;
@@ -148,10 +164,10 @@ function resetRowSwipe(row) {
 
 function onNotesPointerDown(event) {
   if (event.button !== undefined && event.button !== 0) return;
-  if (event.target.closest('.delete')) return;
+  if (event.target.closest('.actions')) return;
   const row = event.target.closest('.note');
   if (!row) return;
-  if (row.classList.contains('editing') || row.classList.contains('creating')) return;
+  if (row.classList.contains('editing')) return;
 
   swipeState = {
     row,
@@ -225,27 +241,25 @@ function onNotesClick(event) {
   }
   const row = event.target.closest('.note');
   if (!row) return;
+
   if (event.target.closest('.delete')) {
     removeNote(row.dataset.id);
-  } else if (event.target.closest('.body') && !row.classList.contains('editing') && !row.classList.contains('creating')) {
-    startEdit(row, 'editing');
+  } else if (event.target.closest('.edit') && !row.classList.contains('editing')) {
+    startEdit(row);
   }
 }
 
-function onNotesInput(event) {
-  if (!event.target.matches('.text')) return;
-  const note = noteOf(event.target.closest('.note'));
-  if (!note) return;
-  note.text = event.target.value;
-  saveNotes();
-}
-
 function onNotesFocusOut(event) {
-  if (event.target.matches('.text')) finishEdit(event.target.closest('.note'));
+  if (event.target.matches('.text-input')) {
+    finishEdit(event.target.closest('.note'));
+  }
 }
 
 function onNotesKeydown(event) {
-  if (event.key === 'Enter' && event.target.matches('.text')) event.target.blur();
+  if (event.key === 'Enter' && event.target.matches('.text-input')) {
+    event.preventDefault();
+    event.target.blur();
+  }
 }
 
 /* Telas */
@@ -256,7 +270,6 @@ function showView(name) {
   $('#view-options').hidden = !isOptions;
   setStatus('');
   if (!isOptions) scrollToBottom();
-  else window.scrollTo(0, 0);
 }
 
 function setStatus(message) {
@@ -265,8 +278,6 @@ function setStatus(message) {
 
 /* Importar e exportar (notes.md) */
 
-// No arquivo: da mais recente para a mais antiga; no mesmo dia, a última criada vem primeiro.
-// Na tela é o inverso (a nota mais antiga em cima), então basta inverter e ordenar por data.
 function formatNotes() {
   return notes
     .filter((note) => note.text.trim() !== '')
@@ -282,11 +293,9 @@ function parseNotes(content) {
     const match = line.match(LINE_PATTERN);
     if (match && match[2].trim() !== '') parsed.push({ date: match[1], text: match[2].trim() });
   });
-  // Inverte para a ordem da tela (dentro do mesmo dia, a mais antiga primeiro).
   return parsed.reverse();
 }
 
-// Adiciona as notas importadas que ainda não existem (mesma data e mesmo texto). Retorna quantas entraram.
 function mergeNotes(imported) {
   const existing = new Map();
   notes.forEach((note) => {
@@ -350,7 +359,22 @@ function init() {
   sortNotes();
   render();
 
-  $('#add').addEventListener('click', addNote);
+  const noteForm = $('#note-form');
+  const noteInput = $('#note-input');
+
+  noteForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (addNote(noteInput.value)) {
+      noteInput.value = '';
+    }
+    noteInput.focus();
+  });
+
+  noteInput.addEventListener('focus', () => {
+    setTimeout(scrollToBottom, 150);
+  });
+
+  window.addEventListener('resize', scrollToBottom);
 
   const list = $('#notes');
   list.addEventListener('pointerdown', onNotesPointerDown);
@@ -358,7 +382,6 @@ function init() {
   window.addEventListener('pointerup', finishSwipeGesture);
   window.addEventListener('pointercancel', finishSwipeGesture);
   list.addEventListener('click', onNotesClick);
-  list.addEventListener('input', onNotesInput);
   list.addEventListener('focusout', onNotesFocusOut);
   list.addEventListener('keydown', onNotesKeydown);
 
