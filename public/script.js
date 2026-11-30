@@ -63,6 +63,22 @@ function sortNotes() {
 
 /* Notas na tela */
 
+function renderEmptyState(list) {
+  const emptyTemplate = $('#empty-state-template');
+  if (emptyTemplate) {
+    list.append(emptyTemplate.content.firstElementChild.cloneNode(true));
+  }
+}
+
+function syncEmptyState() {
+  const list = $('#notes');
+  if (!list) return;
+  if (notes.length === 0 && !list.querySelector('.empty-state')) {
+    list.textContent = '';
+    renderEmptyState(list);
+  }
+}
+
 function createRow(note) {
   const row = $('#note-template').content.firstElementChild.cloneNode(true);
   row.dataset.id = note.id;
@@ -89,6 +105,10 @@ function noteOf(row) {
 function render() {
   const list = $('#notes');
   list.textContent = '';
+  if (notes.length === 0) {
+    renderEmptyState(list);
+    return;
+  }
   notes.forEach((note) => list.append(createRow(note)));
   scrollToBottom();
 }
@@ -100,6 +120,7 @@ function removeNote(id) {
   const row = rowOf(id);
   if (row) row.remove();
   saveNotes();
+  syncEmptyState();
 }
 
 function startEdit(row) {
@@ -142,12 +163,16 @@ function addNote(rawText) {
   const text = rawText.trim();
   if (text === '') return false;
 
+  const wasEmpty = notes.length === 0;
   const note = { id: newId(), date: getToday(), text };
   notes.push(note);
   saveNotes();
 
+  const list = $('#notes');
+  if (wasEmpty) list.textContent = '';
+
   const row = createRow(note);
-  $('#notes').append(row);
+  list.append(row);
   scrollToBottom();
   return true;
 }

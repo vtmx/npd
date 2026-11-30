@@ -4,16 +4,16 @@ Guia para agentes de IA (e pessoas) que trabalham neste projeto.
 
 ## Visão geral
 
-**A Note per Day** é um app web minúsculo para registrar uma nota curta por dia. Cada linha mostra uma data e um campo de texto. O botão `+` adiciona uma nova linha com a data de hoje.
-
-Projeto originalmente criado no CodePen (https://codepen.io/vtmx/pen/MWbrWKW) e movido para um repositório próprio.
+**Nota Por Dia** é um app web minúsculo para registrar uma nota curta por dia.
 
 ## Princípios
 
-1. **Zero dependências externas.** Sem npm, bundlers, frameworks, CDNs, fontes remotas ou CSS de terceiros (inclusive o `normalize.css`). Tudo que o app usa vive em `public/`.
-2. **Simplicidade acima de tudo.** HTML, CSS e JavaScript puros, sem etapa de build. Abrir `public/index.html` no navegador deve bastar.
-3. **Mudanças pequenas e focadas.** Não introduza abstrações, arquivos ou ferramentas que o problema não exige.
-4. **Sem "extras" silenciosos.** Não adicione bibliotecas, `package.json`, linters, testes ou CI sem pedido explícito.
+1. **Simplicidade e zero dependências:** mantenha a arquitetura em `index.html`, `style.css` e `script.js` sem adicionar frameworks ou empacotadores desnecessários.
+2. **Comportamento mobile e viewport:** preserve `100dvh` e `interactive-widget=resizes-content` para que o teclado virtual no celular não oculte a barra inferior nem quebre a rolagem interna de `.notes`.
+3. **Interação de notas:** não torne os itens editáveis por toque direto no texto; a edição deve ocorrer pelo botão de lápis (`.edit`), selecionando o conteúdo do `input` e salvando ao pressionar `Enter` ou perder o foco (`focusout`).
+4. **Identidade visual e toque:** mantenha `font-size: 1rem`, `--item-min-height: 60px`, `--footer-height: 60px`, `--action-btn-width: 60px`, `--row-action-btn-size: 40px`, largura máxima de `480px` em desktop, cores discretas para divisórias e datas, e a ausência de realce azul padrão de toque (`-webkit-tap-highlight-color: transparent` e controle de `user-select`).
+5. **Formato de dados e licenciamento:** preserve a validação de datas `AAAA-MM-DD`, a compatibilidade com `notes.md` e os termos da licença **GPLv3**.
+6. **Documentação:** sempre que alterar funcionalidades, estrutura de arquivos, seletores principais ou regras visuais/de interação, atualize este `AGENTS.md` para refletir o estado real do projeto.
 
 ## Estrutura do Projeto
 
@@ -25,11 +25,13 @@ Projeto originalmente criado no CodePen (https://codepen.io/vtmx/pen/MWbrWKW) e 
     ├── index.html
     ├── style.css
     └── script.js
+    └── icons/
 ```
 
 - `public/index.html`: marcação do app (`#app` > `.notes` com `.note`s + botão `#add`).
 - `public/style.css`: tema escuro, variáveis em `:root` (`--font`, `--white`, `--blue`).
 - `public/script.js`: classe `Note` e helper global `$`.
+- `public/icons/*`: contem ícones do proje
 - `README.md`: descrição curta do projeto.
 - `LICENSE.md`: licença.
 
@@ -50,37 +52,9 @@ Não há testes automatizados. Valide manualmente no navegador (adicionar nota, 
 - **Idioma:** documentação e comentários em português. Textos da interface hoje estão em inglês/português misto (`texto`); mantenha consistência ao alterar e prefira definir `<html lang>` conforme o idioma da interface.
 - **Datas:** o formato padrão de exibição deve ser único em todo o app (ver pendências abaixo).
 
-## Comportamento esperado
-
-- Cada nota = data (`span.date`) + campo (`input.text`).
-- Ao clicar em `+`, cria-se uma nota com a data de **hoje** e o foco vai para o campo.
-- Ao focar um campo de texto existente, o conteúdo é selecionado.
-- A lista rola verticalmente (`.notes`) e o botão fica fixo na base.
-- Regra de produto: **uma nota por dia**.
-
-## Problemas conhecidos (para corrigir, sem adicionar dependências)
-
-1. **Dependência externa em `index.html`:** o `<link>` para `public.codepenassets.com/.../normalize-5.0.0.min.css` deve ser removido. Se necessário, substitua por um reset mínimo no próprio `style.css`. Os caminhos de `style.css` e `script.js` precisam continuar válidos dentro de `public/`.
-2. **`getToday()` retorna data errada:** usa `getDay()` (dia da semana 0–6) em vez de `getDate()`, e `getMonth()` é baseado em zero (somar 1).
-3. **Formato de data inconsistente:** as notas do HTML usam `DD-MM-YYYY`, enquanto o JS gera `YYYY-MM-DD`. Escolha um formato e use-o em todo lugar.
-4. **Helper `$` frágil:** retorna um `Element` quando há 1 resultado e uma `NodeList` quando há vários, então `$('.text').forEach` quebra com uma só nota. Além disso, usa `alert` quando não encontra nada. Prefira `querySelector` / `querySelectorAll` diretos, ou um helper com retorno consistente.
-5. **Foco não vale para notas novas:** o listener de `focus` → `select()` só é ligado às notas existentes em `init()`. Use delegação de eventos em `.notes` ou registre o listener em `createNote`.
-6. **Sem persistência:** as notas somem ao recarregar. Se for implementar, use `localStorage` (sem dependências) com chave única e tratamento de JSON inválido.
-7. **"Uma nota por dia" não é imposto:** é possível criar várias notas para a mesma data. Ao implementar, ou foque a nota de hoje já existente, ou bloqueie a criação.
-8. **Código morto/estado desnecessário:** parâmetro `direction` não usado em `createNote`; `$note`, `$date` e `$text` poderiam ser variáveis locais.
-9. **Valores de exemplo fixos no HTML:** as notas iniciais (`26-02-2021`, `25-02-2021`) são dados de demonstração; devem ser removidas ou renderizadas via JS.
-
-## O que NÃO fazer
+## O que não fazer
 
 - Não adicionar frameworks (React, Vue, jQuery etc.), bundlers ou gerenciadores de pacote.
 - Não carregar recursos remotos (CDNs, Google Fonts, analytics).
 - Não mover arquivos para fora de `public/` nem alterar a estrutura acima sem pedido.
 - Não reescrever o projeto inteiro para corrigir um problema pontual.
-
-## Checklist antes de concluir uma alteração
-
-- [ ] Funciona abrindo `public/index.html` direto no navegador.
-- [ ] Nenhuma requisição externa no painel de rede.
-- [ ] Sem erros no console.
-- [ ] Notas novas e existentes se comportam igual (foco, seleção, data).
-- [ ] `README.md` atualizado se o comportamento visível mudou.

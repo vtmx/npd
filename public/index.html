@@ -2,9 +2,17 @@
 <html lang="pt-BR">
 
 <head>
+  <title>Nota Por Dia</title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-  <title>A Note per Day</title>
+  <meta name="theme-color" content="#21252b">
+  <link rel="icon" href="/icons/favicon.ico" sizes="any">
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="./icons/site.webmanifest">
   <link rel="stylesheet" href="./style.css">
 </head>
 
@@ -47,6 +55,18 @@
       <input id="file" type="file" accept=".md,.txt,text/markdown,text/plain" hidden>
     </section>
   </div>
+
+  <template id="empty-state-template">
+    <div class="empty-state" aria-live="polite">
+      <svg class="empty-icon" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="8" y1="13" x2="16" y2="13" />
+        <line x1="8" y1="17" x2="13" y2="17" />
+      </svg>
+      <p class="empty-text">Digite abaixo para começar.</p>
+    </div>
+  </template>
 
   <template id="note-template">
     <div class="note">

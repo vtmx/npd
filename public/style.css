@@ -2,8 +2,12 @@
   --font: 1rem "Segoe UI", sans-serif;
   --white: #abb2bf;
   --date-color: #7f8796;
+  --muted-color: #636d83;
+  --accent-color: #61afef;
   --bg: #282c34;
   --bg-dark: #21252b;
+  --bg-hover: #2c313a;
+  --bg-active: #181b20;
   --line: #323942;
   --item-line: #3b424e;
   --date-col-width: 108px;
@@ -30,6 +34,8 @@
 * {
   box-sizing: border-box;
   font-size: 1rem;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 [hidden] {
@@ -59,6 +65,12 @@ body,
   font: var(--font);
 }
 
+.text-input,
+.note-input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 #app {
   display: flex;
   flex-direction: column;
@@ -86,10 +98,17 @@ body,
   background: transparent;
   color: var(--white);
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .icon-btn:hover {
-  background: #2c313a;
+  background: var(--bg-hover);
+}
+
+.icon-btn:active {
+  background: var(--bg-active);
+  color: var(--accent-color);
 }
 
 /* Views */
@@ -110,12 +129,27 @@ body,
   overflow-x: hidden;
 }
 
-.notes:empty::before {
-  content: "Nenhuma nota ainda. Digite abaixo para começar.";
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   margin: auto;
-  padding: 16px;
+  padding: 24px 16px;
   text-align: center;
-  color: var(--white);
+  color: var(--muted-color);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.empty-icon {
+  color: var(--date-color);
+}
+
+.empty-text {
+  margin: 0;
+  color: var(--date-color);
 }
 
 .note {
@@ -146,6 +180,8 @@ body,
   padding-left: 12px;
   color: var(--date-color);
   white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .body {
@@ -168,6 +204,7 @@ body,
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -179,6 +216,7 @@ body,
   border: none;
   background: transparent;
   color: var(--white);
+  caret-color: var(--accent-color);
 }
 
 .text-input:focus {
@@ -212,6 +250,8 @@ body,
   background: var(--bg-dark);
   color: var(--white);
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .footer-bar {
@@ -252,10 +292,11 @@ body,
   border: none;
   background: var(--bg-dark);
   color: var(--white);
+  caret-color: var(--accent-color);
 }
 
 .note-input::placeholder {
-  color: #636d83;
+  color: var(--muted-color);
 }
 
 .note-input:focus {
@@ -273,14 +314,18 @@ body,
   border-left: 1px solid var(--line);
 }
 
+.send-btn:active {
+  color: var(--accent-color);
+}
+
 .options-btn:hover,
 .send-btn:hover,
 .bar-btn:hover {
-  background: #2c313a;
+  background: var(--bg-hover);
 }
 
 .btn:active {
-  background: #14171b;
+  background: var(--bg-active);
 }
 
 .btn:focus {
@@ -289,7 +334,7 @@ body,
 
 .btn:focus-visible,
 .icon-btn:focus-visible {
-  outline: 2px solid var(--white);
+  outline: 2px solid var(--accent-color);
   outline-offset: -2px;
 }
 
@@ -314,7 +359,7 @@ body,
 
 .status {
   margin: 0 12px 12px;
-  color: var(--white);
+  color: var(--accent-color);
 }
 
 .status:empty {
