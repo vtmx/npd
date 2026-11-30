@@ -1,0 +1,7 @@
+# Ignora todos os arquivos e pastas ocultos em qualquer nível
+.*/
+**/.*
+
+# Mantém o próprio .gitignore rastreado
+!.gitignore
+!/.gitignore
