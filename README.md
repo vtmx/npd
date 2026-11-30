@@ -1,6 +1,3 @@
-# A Note per Day
+# Nota Por Dia
 
-A Pen created on CodePen.
-
-Original URL: [https://codepen.io/vtmx/pen/MWbrWKW](https://codepen.io/vtmx/pen/MWbrWKW).
-
+Projeto simples para guardar suas notas diárias.
