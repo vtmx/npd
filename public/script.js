@@ -301,7 +301,7 @@ function setStatus(message) {
   $('#status').textContent = message;
 }
 
-/* Importar e exportar (notes.md) */
+/* Importar e exportar (notes.txt) */
 
 function formatNotes() {
   return notes
@@ -351,11 +351,11 @@ function exportNotes() {
     return;
   }
 
-  const blob = new Blob([`${content}\n`], { type: 'text/markdown;charset=utf-8' });
+  const blob = new Blob([`${content}\n`], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'notes.md';
+  link.download = 'notes.txt';
   document.body.append(link);
   link.click();
   link.remove();
@@ -377,21 +377,60 @@ async function importNotes(file) {
   showView('notes');
 }
 
+/* Feedback de toque / ponteiro nos botões */
+
+function bindButtonPressFeedback() {
+  const clearPressed = () => {
+    document.querySelectorAll('.btn.is-pressed, .icon-btn.is-pressed').forEach((el) => {
+      el.classList.remove('is-pressed');
+    });
+  };
+
+  document.addEventListener('pointerdown', (event) => {
+    const btn = event.target.closest('.btn, .icon-btn');
+    if (!btn) return;
+    if (event.pointerType === 'mouse' && event.button !== undefined && event.button !== 0) return;
+    clearPressed();
+    btn.classList.add('is-pressed');
+  });
+
+  document.addEventListener('pointermove', (event) => {
+    const pressed = document.querySelector('.btn.is-pressed, .icon-btn.is-pressed');
+    if (!pressed) return;
+    const rect = pressed.getBoundingClientRect();
+    const inside =
+      event.clientX >= rect.left &&
+      event.clientX <= rect.right &&
+      event.clientY >= rect.top &&
+      event.clientY <= rect.bottom;
+    if (!inside) {
+      pressed.classList.remove('is-pressed');
+    }
+  });
+
+  window.addEventListener('pointerup', clearPressed);
+  window.addEventListener('pointercancel', clearPressed);
+  window.addEventListener('blur', clearPressed);
+}
+
 /* Início */
 
 function init() {
   notes = loadNotes();
   sortNotes();
   render();
+  bindButtonPressFeedback();
 
   const noteForm = $('#note-form');
   const noteInput = $('#note-input');
+  const sendBtn = $('#send');
 
   noteForm.addEventListener('submit', (event) => {
     event.preventDefault();
     if (addNote(noteInput.value)) {
       noteInput.value = '';
     }
+    sendBtn.blur();
     noteInput.focus();
   });
 

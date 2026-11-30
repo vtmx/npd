@@ -25,7 +25,7 @@ Guia para agentes de IA (e pessoas) que trabalham neste projeto.
     ├── index.html
     ├── style.css
     └── script.js
-    └── icons/
+    └── favicons/
 ```
 
 - `public/index.html`: marcação do app (`#app` > `.notes` com `.note`s + botão `#add`).
@@ -58,3 +58,4 @@ Não há testes automatizados. Valide manualmente no navegador (adicionar nota, 
 - Não carregar recursos remotos (CDNs, Google Fonts, analytics).
 - Não mover arquivos para fora de `public/` nem alterar a estrutura acima sem pedido.
 - Não reescrever o projeto inteiro para corrigir um problema pontual.
+- Não estilizar elementos com cores.
